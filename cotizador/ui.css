@@ -132,14 +132,20 @@ button, input, select, textarea{ font-family:inherit; font-size:inherit; color:i
 .topbar-nav{ display:flex; gap:6px; margin-left:10px; }
 .nav-btn.activo{ background:rgba(247,245,240,.18) !important; border-color:rgba(247,245,240,.5) !important; }
 
-.espacio{ flex:1 1 auto; display:grid; grid-template-columns:460px 1fr; min-height:0; }
+.espacio{
+  flex:1 1 auto;
+  display:grid;
+  /* El ancho del panel lo fija el divisor arrastrable (ver app.js);
+     460px es el valor original y también el mínimo. */
+  grid-template-columns:var(--panel-w, 460px) 7px 1fr;
+  min-height:0;
+}
 
 /* Sólo una de las dos vistas está montada a la vez. */
 .espacio[hidden], .listado[hidden]{ display:none; }
 
 .panel{
   background:var(--cream);
-  border-right:1px solid var(--line);
   overflow-y:auto;
   padding:22px;
 }
@@ -152,6 +158,31 @@ button, input, select, textarea{ font-family:inherit; font-size:inherit; color:i
   border-bottom:1px solid var(--line);
 }
 .panel h2:first-child{ margin-top:0; }
+
+/* Divisor entre el formulario y la vista previa: se arrastra para ensanchar
+   el panel (mínimo su ancho original, máximo el 75 % de la ventana). */
+.divisor{
+  position:relative;
+  background:var(--cream);
+  border-right:1px solid var(--line);
+  cursor:col-resize;
+  touch-action:none;
+}
+/* Zona de agarre un poco más ancha que la línea visible. */
+.divisor::before{ content:''; position:absolute; inset:0 -4px; }
+.divisor::after{
+  content:'';
+  position:absolute; top:50%; left:1px;
+  width:4px; height:28px; transform:translateY(-50%);
+  background:repeating-linear-gradient(var(--stone) 0 2px, transparent 2px 5px);
+  border-radius:2px;
+}
+.divisor:hover, .divisor.arrastrando{ background:var(--green-2); border-right-color:var(--green-2); }
+.divisor:hover::after, .divisor.arrastrando::after{
+  background:repeating-linear-gradient(var(--cream) 0 2px, transparent 2px 5px);
+}
+/* Mientras se arrastra, el cursor no cambia al pasar sobre el resto. */
+body.redimensionando{ cursor:col-resize; user-select:none; }
 
 .lienzo{
   overflow:auto;
@@ -348,6 +379,7 @@ button, input, select, textarea{ font-family:inherit; font-size:inherit; color:i
    ========================================================================== */
 @media screen and (max-width: 900px){
   .espacio{ grid-template-columns:1fr; }
+  .divisor{ display:none; }
 
   .lienzo{
     position:fixed;
@@ -397,7 +429,7 @@ button, input, select, textarea{ font-family:inherit; font-size:inherit; color:i
    Impresión: sólo el documento
    ========================================================================== */
 @media print{
-  .topbar, .panel, .cargando, .listado{ display:none !important; }
+  .topbar, .panel, .divisor, .cargando, .listado{ display:none !important; }
   .espacio{ display:block; }
   .espacio[hidden]{ display:block !important; }
   /* Anula el desplazamiento fuera de pantalla que aplica el modo móvil. */

@@ -791,6 +791,64 @@ function ajustarEscala() {
 window.addEventListener('resize', ajustarEscala);
 
 // ---------------------------------------------------------------------------
+// Ancho del panel del formulario
+// ---------------------------------------------------------------------------
+// El desglose vive en una columna fija de 460 px y los nombres largos de las
+// partidas quedan cortados. El divisor permite ensanchar el panel arrastrando
+// hacia la derecha: mínimo esos 460 px, máximo el 75 % de la ventana. El ancho
+// elegido se recuerda en el navegador.
+const PANEL_MIN = 460;
+
+function aplicarAnchoPanel(px) {
+  const max = Math.max(PANEL_MIN, Math.round(window.innerWidth * 0.75));
+  const ancho = Math.round(Math.min(Math.max(px, PANEL_MIN), max));
+  $('vista-editor').style.setProperty('--panel-w', `${ancho}px`);
+  return ancho;
+}
+
+(function initDivisor() {
+  const divisor = $('divisor');
+  let ancho = aplicarAnchoPanel(parseInt(localStorage.getItem('panel-ancho'), 10) || PANEL_MIN);
+
+  function guardar(n) {
+    ancho = n;
+    try { localStorage.setItem('panel-ancho', String(n)); } catch { /* modo privado */ }
+    ajustarEscala();
+  }
+
+  divisor.addEventListener('pointerdown', (e) => {
+    if (window.innerWidth <= 900) return;   // en móvil el panel ocupa todo
+    e.preventDefault();
+    const x0 = e.clientX;
+    const w0 = ancho;
+    let actual = w0;
+
+    divisor.setPointerCapture(e.pointerId);
+    divisor.classList.add('arrastrando');
+    document.body.classList.add('redimensionando');
+
+    const mover = (ev) => { actual = aplicarAnchoPanel(w0 + ev.clientX - x0); ajustarEscala(); };
+    const soltar = () => {
+      divisor.removeEventListener('pointermove', mover);
+      divisor.removeEventListener('pointerup', soltar);
+      divisor.removeEventListener('pointercancel', soltar);
+      divisor.classList.remove('arrastrando');
+      document.body.classList.remove('redimensionando');
+      guardar(actual);
+    };
+    divisor.addEventListener('pointermove', mover);
+    divisor.addEventListener('pointerup', soltar);
+    divisor.addEventListener('pointercancel', soltar);
+  });
+
+  // Doble clic: vuelve al ancho original.
+  divisor.addEventListener('dblclick', () => guardar(aplicarAnchoPanel(PANEL_MIN)));
+
+  // Si la ventana se angosta, el panel no puede seguir pasado del 75 %.
+  window.addEventListener('resize', () => { ancho = aplicarAnchoPanel(ancho); ajustarEscala(); });
+})();
+
+// ---------------------------------------------------------------------------
 // Guardar
 // ---------------------------------------------------------------------------
 $('btn-guardar').addEventListener('click', guardar);
