@@ -208,21 +208,50 @@
 
 /* ==========================================================================
    Páginas finales — Propuestas de diseño
-   Reutiliza .portada-hero (misma foto a sangre + texto superpuesto) pero
-   ocupando toda la página —no hay ficha inferior. El rótulo va anclado a la
-   esquina inferior derecha, con un sombreado que nace ahí y se apaga hacia
-   el centro: el resto de la foto —el diseño propuesto— queda sin ensombrecer.
-   Mismo motivo que el velo de portada para ir como SVG y no como
-   linear-/radial-gradient de CSS: html2canvas (PDF para compartir) no lo
-   interpreta. */
-.portada-hero.es-propuesta{ height:auto; flex:1 1 auto; }
-.portada-hero.es-propuesta::after{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='1' y1='1' x2='0' y2='0'%3E%3Cstop offset='0' stop-color='%23141814' stop-opacity='.62'/%3E%3Cstop offset='.32' stop-color='%23141814' stop-opacity='.34'/%3E%3Cstop offset='.62' stop-color='%23141814' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23g)'/%3E%3C/svg%3E");
+   Reutiliza .portada-hero, pero con un trato distinto al de la portada: la
+   foto de portada es decorativa y se recorta a propósito; estas imágenes son
+   planos, cortes y renders del diseño propuesto, y recortarlas al formato de
+   la hoja se come justo lo que hay que mostrar. Por eso van completas
+   (`contain`) y lo que sobra queda en papel.
+   Como la imagen ya no llega a los bordes, el rótulo no puede ir superpuesto:
+   sobre un plano de fondo claro el texto blanco desaparece, y el velo que lo
+   rescataba ensucia el papel. Va debajo, en tinta, como el pie de una lámina.
+   ========================================================================== */
+.portada-hero.es-propuesta{
+  height:auto;
+  flex:1 1 auto;
+  background:var(--doc-bg);
+  display:flex;
+  flex-direction:column;
 }
+.portada-hero.es-propuesta img{
+  flex:1 1 auto;
+  min-height:0;
+  width:100%;
+  height:auto;
+  object-fit:contain;
+  object-position:center;
+}
+.portada-hero.es-propuesta::after{ content:none; }
+
 .portada-hero.es-propuesta .portada-hero-texto{
-  top:auto;
-  bottom:var(--doc-pad);
+  position:static;
+  flex:0 0 auto;
   transform:none;
+  max-width:none;
+  padding:7mm var(--doc-pad) 0;
+  color:var(--doc-ink-2);
+  text-shadow:none;
+}
+.portada-hero.es-propuesta .portada-hero-titulo{
+  font-size:26pt;
+  color:var(--doc-gold);
+  margin:0;
+}
+.portada-hero.es-propuesta .portada-hero-bajada{
+  font-size:8pt;
+  letter-spacing:0.22em;
+  margin-top:1mm;
 }
 
 .atributos{ display:flex; flex-direction:column; gap:6.5mm; }

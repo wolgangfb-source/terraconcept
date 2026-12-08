@@ -272,7 +272,9 @@ body.redimensionando{ cursor:col-resize; user-select:none; }
   border:1px solid var(--line);
   background:var(--cream-2);
 }
-.propuesta-mini img{ width:100%; height:100%; object-fit:cover; display:block; }
+/* `contain`, igual que en el documento: la miniatura muestra la imagen entera,
+   no un recorte que no se parece a lo que se va a imprimir. */
+.propuesta-mini img{ width:100%; height:100%; object-fit:contain; display:block; }
 .propuesta-quitar{
   position:absolute; top:3px; right:3px;
   width:18px; height:18px;
